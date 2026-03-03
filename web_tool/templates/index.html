@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DocConverter - PDF & Word Processing Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        .alerts {
+            margin-bottom: 2rem;
+        }
+
+        .alert {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .tool-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+        }
+
+        .tool-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .tool-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .tool-desc {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .tool-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-group input,
+        .input-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 0.5rem;
+            font-size: 0.95rem;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        .input-group input:focus,
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 0.3rem;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-input-label {
+            display: block;
+            padding: 1rem;
+            background: #f5f5f5;
+            border: 2px dashed #667eea;
+            border-radius: 0.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .file-input-wrapper input[type="file"]:focus + .file-input-label,
+        .file-input-wrapper:hover .file-input-label {
+            background: #e8eaf6;
+            border-color: #764ba2;
+            color: #764ba2;
+        }
+
+        .file-name {
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+            color: #666;
+            word-break: break-all;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        button,
+        [type="submit"] {
+            flex: 1;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .progress-container {
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .progress-text {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 0.3rem;
+        }
+
+        .two-col-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .tools-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .two-col-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .info-text {
+            text-align: center;
+            color: white;
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+            opacity: 0.95;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔄 DocConverter</h1>
+            <p>Fast, Free Document Processing Tool</p>
+        </div>
+
+        <div class="info-text">
+            Upload your files to convert, merge, compress, and more. No registration needed. Files are deleted immediately after processing.
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="alerts">
+                    {% for msg in messages %}
+                        <div class="alert">{{ msg }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="tools-grid">
+            <!-- Word to PDF -->
+            <div class="tool-card">
+                <div class="tool-icon">📄</div>
+                <h3 class="tool-title">Word to PDF</h3>
+                <p class="tool-desc">Convert Microsoft Word documents to PDF format with perfect formatting.</p>
+                <form action="/convert/word-to-pdf" method="post" enctype="multipart/form-data" class="tool-form">
+                    <div class="input-group file-input-wrapper">
+                        <input type="file" name="file" accept=".docx" id="docx-input" required />
+                        <label for="docx-input" class="file-input-label">
+                            📁 Choose DOCX File
+                        </label>
+                        <div class="file-name" id="docx-name"></div>
+                    </div>
+                    <button type="submit" class="btn-primary">Convert to PDF</button>
+                </form>
+            </div>
+
+            <!-- PDF to Word -->
+            <div class="tool-card">
+                <div class="tool-icon">📋</div>
+                <h3 class="tool-title">PDF to Word</h3>
+                <p class="tool-desc">Extract PDF content into editable Word documents.</p>
+                <form action="/convert/pdf-to-word" method="post" enctype="multipart/form-data" class="tool-form">
+                    <div class="input-group file-input-wrapper">
+                        <input type="file" name="file" accept=".pdf" id="pdf-word-input" required />
+                        <label for="pdf-word-input" class="file-input-label">
+                            📁 Choose PDF File
+                        </label>
+                        <div class="file-name" id="pdf-word-name"></div>
+                    </div>
+                    <button type="submit" class="btn-primary">Convert to Word</button>
+                </form>
+            </div>
+
+            <!-- Merge PDFs -->
+            <div class="tool-card">
+                <div class="tool-icon">🔗</div>
+                <h3 class="tool-title">Merge PDFs</h3>
+                <p class="tool-desc">Combine multiple PDF files into a single document.</p>
+                <form action="/merge-pdf" method="post" enctype="multipart/form-data" class="tool-form">
+                    <div class="input-group file-input-wrapper">
+                        <input type="file" name="files" accept=".pdf" id="merge-input" multiple required />
+                        <label for="merge-input" class="file-input-label">
+                            📁 Choose PDF Files (Multiple)
+                        </label>
+                        <div class="file-name" id="merge-name"></div>
+                    </div>
+                    <button type="submit" class="btn-primary">Merge PDFs</button>
+                </form>
+            </div>
+
+            <!-- Unlock PDF -->
+            <div class="tool-card">
+                <div class="tool-icon">🔓</div>
+                <h3 class="tool-title">Unlock PDF</h3>
+                <p class="tool-desc">Remove password protection from encrypted PDF files.</p>
+                <form action="/unlock-pdf" method="post" enctype="multipart/form-data" class="tool-form">
+                    <div class="input-group file-input-wrapper">
+                        <input type="file" name="file" accept=".pdf" id="unlock-input" required />
+                        <label for="unlock-input" class="file-input-label">
+                            📁 Choose Encrypted PDF
+                        </label>
+                        <div class="file-name" id="unlock-name"></div>
+                    </div>
+                    <div class="input-group">
+                        <label for="unlock-pass">Password (if needed)</label>
+                        <input type="password" name="password" id="unlock-pass" placeholder="Leave blank if no password" />
+                    </div>
+                    <button type="submit" class="btn-primary">Unlock PDF</button>
+                </form>
+            </div>
+
+            <!-- Split PDF -->
+            <div class="tool-card">
+                <div class="tool-icon">✂️</div>
+                <h3 class="tool-title">Split PDF</h3>
+                <p class="tool-desc">Extract pages from a PDF by specifying the page range.</p>
+                <form action="/split-pdf" method="post" enctype="multipart/form-data" class="tool-form">
+                    <div class="input-group file-input-wrapper">
+                        <input type="file" name="file" accept=".pdf" id="split-input" required />
+                        <label for="split-input" class="file-input-label">
+                            📁 Choose PDF File
+                        </label>
+                        <div class="file-name" id="split-name"></div>
+                    </div>
+                    <div class="two-col-row">
+                        <div class="input-group">
+                            <label for="split-start">From Page</label>
+                            <input type="number" name="start" id="split-start" placeholder="0" value="0" min="0" />
+                        </div>
+                        <div class="input-group">
+                            <label for="split-end">To Page</label>
+                            <input type="number" name="end" id="split-end" placeholder="Last" />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Split PDF</button>
+                </form>
+            </div>
+
+            <!-- Rotate PDF -->
+            <div class="tool-card">
+                <div class="tool-icon">🔄</div>
+                <h3 class="tool-title">Rotate PDF</h3>
+                <p class="tool-desc">Rotate pages in a PDF by any angle. Choose specific pages or all.</p>
+                <form action="/rotate-pdf" method="post" enctype="multipart/form-data" class="tool-form">
+                    <div class="input-group file-input-wrapper">
+                        <input type="file" name="file" accept=".pdf" id="rotate-input" required />
+                        <label for="rotate-input" class="file-input-label">
+                            📁 Choose PDF File
+                        </label>
+                        <div class="file-name" id="rotate-name"></div>
+                    </div>
+                    <div class="input-group">
+                        <label for="rotate-angle">Angle (degrees)</label>
+                        <input type="number" name="angle" id="rotate-angle" placeholder="90, 180, 270" value="90" />
+                    </div>
+                    <div class="input-group">
+                        <label for="rotate-pages">Pages (optional, comma-separated)</label>
+                        <input type="text" name="pages" id="rotate-pages" placeholder="e.g., 0,2,4 or leave blank for all" />
+                    </div>
+                    <button type="submit" class="btn-primary">Rotate PDF</button>
+                </form>
+            </div>
+
+            <!-- Compress PDF -->
+            <div class="tool-card">
+                <div class="tool-icon">📦</div>
+                <h3 class="tool-title">Compress PDF</h3>
+                <p class="tool-desc">Reduce PDF file size while maintaining quality.</p>
+                <form action="/compress-pdf" method="post" enctype="multipart/form-data" class="tool-form">
+                    <div class="input-group file-input-wrapper">
+                        <input type="file" name="file" accept=".pdf" id="compress-input" required />
+                        <label for="compress-input" class="file-input-label">
+                            📁 Choose PDF File
+                        </label>
+                        <div class="file-name" id="compress-name"></div>
+                    </div>
+                    <button type="submit" class="btn-primary">Compress PDF</button>
+                </form>
+            </div>
+
+            <!-- Watermark PDF -->
+            <div class="tool-card">
+                <div class="tool-icon">💧</div>
+                <h3 class="tool-title">Watermark PDF</h3>
+                <p class="tool-desc">Add a watermark overlay to every page of your PDF.</p>
+                <form action="/watermark-pdf" method="post" enctype="multipart/form-data" class="tool-form">
+                    <div class="input-group file-input-wrapper">
+                        <input type="file" name="file" accept=".pdf" id="watermark-input" required />
+                        <label for="watermark-input" class="file-input-label">
+                            📁 Choose PDF File
+                        </label>
+                        <div class="file-name" id="watermark-name"></div>
+                    </div>
+                    <div class="input-group file-input-wrapper">
+                        <input type="file" name="watermark" accept=".pdf" id="watermark-file" required />
+                        <label for="watermark-file" class="file-input-label">
+                            📁 Choose Watermark PDF
+                        </label>
+                        <div class="file-name" id="watermark-file-name"></div>
+                    </div>
+                    <button type="submit" class="btn-primary">Add Watermark</button>
+                </form>
+            </div>
+        </div>
+
+        <div style="text-align: center; color: white; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.2);">
+            <p style="font-size: 0.9rem;">Your files are processed securely and deleted immediately. We never store your data.</p>
+        </div>
+    </div>
+
+    <script>
+        // File input label updates
+        document.querySelectorAll('input[type="file"]').forEach(input => {
+            input.addEventListener('change', function() {
+                const label = this.nextElementSibling;
+                const nameDiv = label.parentElement.querySelector('.file-name');
+                if (this.files.length > 0) {
+                    const fileNames = Array.from(this.files).map(f => f.name).join(', ');
+                    nameDiv.textContent = `Selected: ${fileNames}`;
+                } else {
+                    nameDiv.textContent = '';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

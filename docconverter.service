@@ -1,0 +1,52 @@
+# Systemd Service File for DocConverter
+# 
+# Installation:
+# 1. Copy this file to /etc/systemd/system/docconverter.service
+# 2. sudo systemctl daemon-reload
+# 3. sudo systemctl enable docconverter
+# 4. sudo systemctl start docconverter
+# 5. sudo systemctl status docconverter
+
+[Unit]
+Description=DocConverter - PDF & Word Processing Tool
+After=network.target
+
+[Service]
+# User to run as (create with: sudo useradd -m -s /bin/bash docconverter)
+User=docconverter
+Group=docconverter
+
+# Working directory
+WorkingDirectory=/home/docconverter/docconverter
+
+# Virtual environment
+Environment="PATH=/home/docconverter/docconverter/venv/bin"
+
+# Load environment variables
+EnvironmentFile=/home/docconverter/docconverter/.env
+
+# Start command
+ExecStart=/home/docconverter/docconverter/venv/bin/gunicorn \
+    --workers 4 \
+    --worker-class sync \
+    --bind 127.0.0.1:8000 \
+    --timeout 120 \
+    --access-logfile /var/log/docconverter/access.log \
+    --error-logfile /var/log/docconverter/error.log \
+    web_tool.app:app
+
+# Restart on failure
+Restart=always
+RestartSec=10
+
+# Process management
+Type=notify
+StandardOutput=journal
+StandardError=journal
+
+# Security
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
